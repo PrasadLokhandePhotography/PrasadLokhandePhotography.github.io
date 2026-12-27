@@ -7,77 +7,586 @@
   <title>Prasad Photography | Admin</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+ 
+:root {
+  --bg: #ffffff;
+  --ink: #1c1a19;
+  --muted: #8a8079;
+  --line: #ece7e3;
+  --accent: #b08d67;
+  --accent-hover: #987653;
+  --surface: #ffffff;
+  --soft: #faf8f6;
+  --max: 1100px;
+  --radius: 10px;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: #111;
-      color: #fff;
-      font-family: Arial, sans-serif;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    .container {
-      width: 100%;
-      max-width: 420px;
-      padding: 32px;
-      border: 1px solid #333;
-      border-radius: 16px;
-      background: #1c1c1c;
-    }
+html {
+  scroll-behavior: smooth;
+}
 
-    h1 {
-      margin-top: 0;
-      font-size: 26px;
-    }
+body {
+  margin: 0;
+  min-height: 100vh;
+  padding: 40px 20px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, Arial, sans-serif;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
 
-    p {
-      color: #aaa;
-      line-height: 1.5;
-    }
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
 
-    input {
-      width: 100%;
-      padding: 14px;
-      margin: 10px 0;
-      border: 1px solid #444;
-      border-radius: 8px;
-      background: #292929;
-      color: white;
-      font-size: 16px;
-    }
+h1, h2, h3, p {
+  overflow-wrap: break-word;
+}
 
-    button {
-      width: 100%;
-      padding: 14px;
-      margin-top: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: white;
-      color: black;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
 
-    button:disabled {
-      opacity: 0.5;
-    }
+h2 {
+  margin: 32px 0 18px;
+  font-size: 23px;
+  font-weight: 400;
+}
 
-    #dashboard {
-      display: none;
-    }
+h3 {
+  margin: 12px 0;
+  font-size: 17px;
+  font-weight: 500;
+}
 
-    #message {
-      min-height: 24px;
-      font-size: 14px;
-      overflow-wrap: anywhere;
-    }
+p {
+  color: var(--muted);
+}
+
+label {
+  display: block;
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+input,
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 18px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(176, 141, 103, 0.12);
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+input[type="file"] {
+  background: var(--soft);
+  cursor: pointer;
+}
+
+button {
+  margin: 6px 6px 6px 0;
+  padding: 11px 19px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+button:hover {
+  opacity: 0.82;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+#login {
+  max-width: 420px;
+  margin: 55px auto;
+}
+
+#login h1 {
+  font-size: 29px;
+  font-weight: 400;
+}
+
+#dashboard {
+  display: none;
+}
+
+.album-manager {
+  margin-top: 35px;
+}
+
+#albumForm,
+#photoUploadForm {
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--soft);
+}
+
+#createAlbumButton,
+#uploadPhotosButton {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+#createAlbumButton:hover,
+#uploadPhotosButton:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+#albumList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+#albumList > div {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  transition: border-color 0.2s ease;
+}
+
+#albumList > div:hover {
+  border-color: var(--accent);
+}
+
+#albumList > div p {
+  font-size: 13px;
+}
+
+#albumList > div button {
+  font-size: 12px;
+  padding: 9px 14px;
+}
+
+#photoUploadMessage,
+#message {
+  min-height: 22px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+#photoGallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+#photoGallery > div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+#photoGallery img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+#photoGallery button {
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 9px 10px;
+  font-size: 12px;
+}
+
+#photoGallery button:first-of-type {
+  margin-top: 12px;
+}
+
+hr {
+  margin: 38px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+#logoutButton {
+  display: block;
+  min-width: 110px;
+  margin: 35px 0 0 auto;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+#logoutButton:hover {
+  border-color: var(--ink);
+  opacity: 1;
+}
+
+@media (max-width: 650px) {
+  body {
+    padding: 15px 10px;
+  }
+
+  .container {
+    padding: 22px 16px;
+  }
+
+  #login {
+    margin: 35px auto;
+  }
+
+  #albumForm,
+  #photoUploadForm {
+    padding: 17px;
+  }
+
+  #albumList {
+    grid-template-columns: 1fr;
+  }
+
+  #photoGallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #photoGallery img {
+    height: 125px;
+  }
+}
+
+/* Album status badges */
+.album-status {
+  display: inline-block;
+  padding: 4px 11px;
+  border-radius: 30px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+  letter-spacing: 0.04em;
+}
+
+.album-status.published {
+  background: #edf5ef;
+  color: #367b50;
+}
+
+.album-status.draft {
+  background: #f5f0e9;
+  color: #987653;
+}
+
+/* Publish button */
+#albumList .btn-publish {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Edit button */
+#albumList .btn-edit {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+#albumList .btn-edit:hover {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+/* Delete button */
+#albumList .btn-delete {
+  background: #fff;
+  border: 1px solid #e5c5c2;
+  color: #b94b43;
+}
+
+#albumList .btn-delete:hover {
+  background: #fbf0ef;
+  border-color: #b94b43;
+  opacity: 1;
+}
+
+/* Photo thumbnails */
+#photoGallery .photo-thumbnail {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: 190px;
+  object-fit: cover;
+  border-radius: 7px;
+  transition: transform 0.3s ease;
+}
+
+/* Photo card hover */
+#photoGallery > div {
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#photoGallery > div:hover {
+  border-color: var(--accent);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.05);
+}
+
+/* Reorder buttons */
+#photoGallery .btn-move {
+  background: #fff;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+#photoGallery .btn-move:hover {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+/* Set as cover */
+#photoGallery .btn-set-cover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Current cover */
+#photoGallery .btn-current-cover {
+  background: #edf5ef;
+  border: 1px solid #d5e8d9;
+  color: #367b50;
+  cursor: default;
+  opacity: 1;
+}
+
+/* Delete photo */
+#photoGallery .btn-delete-photo {
+  background: #fff;
+  border: 1px solid #e5c5c2;
+  color: #b94b43;
+}
+
+#photoGallery .btn-delete-photo:hover {
+  background: #fbf0ef;
+  border-color: #b94b43;
+  opacity: 1;
+}
+
+@media (max-width: 650px) {
+  #photoGallery .photo-thumbnail {
+    height: 135px;
+  }
+}
+
+/* ===== Luxury Dashboard Branding ===== */
+
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-brand span {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+}
+
+.studio-brand h1 {
+  margin: 3px 0 0;
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.admin-label {
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.dashboard-welcome {
+  padding: 42px 0 32px;
+}
+
+.dashboard-welcome .section-eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  font-weight: 600;
+}
+
+.dashboard-welcome h2 {
+  margin: 8px 0;
+  font-size: clamp(27px, 4vw, 38px);
+  font-weight: 300;
+}
+
+.dashboard-welcome p:last-child {
+  margin-bottom: 0;
+}
+
+/* Dashboard sections */
+
+.dashboard-section {
+  padding: 30px 0;
+  border-top: 1px solid var(--line);
+}
+
+.section-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.section-number {
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  padding-top: 5px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+.section-heading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.subsection-title {
+  margin: 32px 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+/* Photo section */
+
+.photo-management {
+  margin-top: 25px;
+}
+
+/* Dashboard footer */
+
+.dashboard-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 35px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.dashboard-footer > span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+.dashboard-footer #logoutButton {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .dashboard-header {
+    padding-bottom: 18px;
+  }
+
+  .dashboard-welcome {
+    padding: 30px 0 24px;
+  }
+
+  .section-heading {
+    gap: 12px;
+  }
+
+  .dashboard-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-footer #logoutButton {
+    margin: 5px 0 0;
+  }
+}
+.forgot-password {
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.forgot-password a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.forgot-password a:hover {
+  text-decoration: underline;
+}
   </style>
 </head>
 
@@ -85,56 +594,206 @@
 
   <main class="container">
 
-    <section id="login">
-      <h1>Prasad Photography</h1>
-      <p>Administrator Login</p>
+    
+<section id="login">
+  <h1>Prasad Photography</h1>
+  <p>Administrator Login</p>
 
-      <form id="loginForm">
+  <form id="loginForm">
+    <input
+      id="email"
+      type="email"
+      placeholder="Email address"
+      autocomplete="username"
+      required
+    >
+
+    <input
+      id="password"
+      type="password"
+      placeholder="Password"
+      autocomplete="current-password"
+      required
+    >
+
+    <button id="loginButton" type="submit">
+      Sign In
+    </button>
+  </form>
+
+  <p class="forgot-password">
+    <a href="#" id="forgotPasswordLink">Forgot Password?</a>
+  </p>
+
+  <form id="recoveryForm" style="display: none;">
+    <input
+      id="recoveryEmail"
+      type="email"
+      placeholder="Enter your registered email"
+      required
+    >
+
+    <button type="submit" id="recoveryButton">
+      Send Reset Link
+    </button>
+
+    <button type="button" id="backToLoginButton">
+      Back to Login
+    </button>
+  </form>
+
+  <form id="newPasswordForm" style="display: none;">
+    <input
+      id="newPassword"
+      type="password"
+      placeholder="Enter new password"
+      minlength="12"
+      required
+    >
+
+    <input
+      id="confirmNewPassword"
+      type="password"
+      placeholder="Confirm new password"
+      minlength="12"
+      required
+    >
+
+    <button type="submit" id="updatePasswordButton">
+      Update Password
+    </button>
+  </form>
+</section>
+
+
+<section id="dashboard">
+
+  <!-- Studio Header -->
+  <div class="dashboard-header">
+    <div class="studio-brand">
+      <span>PRASAD LOKHANDE</span>
+      <h1>Photography</h1>
+    </div>
+    <span class="admin-label">ADMIN</span>
+  </div>
+
+  <!-- Welcome -->
+  <div class="dashboard-welcome">
+    <p class="section-eyebrow">STUDIO MANAGEMENT</p>
+    <h2>Welcome back, Prasad.</h2>
+    <p>Manage your albums, photographs and portfolio.</p>
+  </div>
+
+  <div class="album-manager">
+
+    <!-- Album Management -->
+    <section class="dashboard-section">
+      <div class="section-heading">
+        <span class="section-number">01</span>
+        <div>
+          <h2>Album Management</h2>
+          <p>Create, organize and publish your photography albums.</p>
+        </div>
+      </div>
+
+      <form id="albumForm">
+
         <input
-          id="email"
-          type="email"
-          placeholder="Email address"
-          autocomplete="username"
+          type="text"
+          id="albumTitle"
+          placeholder="Album name"
           required
         >
 
-        <input
-          id="password"
-          type="password"
-          placeholder="Password"
-          autocomplete="current-password"
-          required
-        >
+        <textarea
+          id="albumDescription"
+          placeholder="Album description"
+          rows="3"
+        ></textarea>
 
-        <button id="loginButton" type="submit">
-          Sign In
+        <button type="submit" id="createAlbumButton">
+          Create Album
         </button>
+
       </form>
+
+      <h3 class="subsection-title">Your Albums</h3>
+
+      <div id="albumList">
+        Loading albums...
+      </div>
     </section>
 
-    <section id="dashboard">
-      <h1>Welcome, Prasad!</h1>
-      <p>You are logged in as an administrator.</p>
+    <!-- Photo Management -->
+    <section class="dashboard-section photo-management">
 
-      <p>Album management dashboard coming next.</p>
+      <div class="section-heading">
+        <span class="section-number">02</span>
+        <div>
+          <h2>Photo Management</h2>
+          <p>Upload, organize and select photographs for your albums.</p>
+        </div>
+      </div>
 
-      <button id="logoutButton">
-        Sign Out
-      </button>
+      <form id="photoUploadForm">
+
+        <label for="photoAlbum">Select Album</label>
+
+        <select id="photoAlbum" required>
+          <option value="">Choose an album</option>
+        </select>
+
+        <label for="photoFiles">Select Photos</label>
+
+        <input
+          type="file"
+          id="photoFiles"
+          accept="image/*"
+          multiple
+          required
+        >
+
+        <button type="submit" id="uploadPhotosButton">
+          Upload Photos
+        </button>
+
+      </form>
+
+      <div id="photoUploadMessage"></div>
+
+      <h3 class="subsection-title">Uploaded Photographs</h3>
+
+      <div id="photoGallery">
+        Select an album to view its photos.
+      </div>
+
     </section>
+
+  </div>
+
+  <!-- Sign Out -->
+  <div class="dashboard-footer">
+    <span>PRASAD LOKHANDE PHOTOGRAPHY</span>
+    <button id="logoutButton">
+      Sign Out
+    </button>
+  </div>
+
+</section>
+
 
     <p id="message" role="status" aria-live="polite"></p>
 
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 
   <script>
     // Replace these two values with your Supabase details.
     const SUPABASE_URL = "https://xdqhbtndjbjuhpvnqgfv.supabase.co";
     const SUPABASE_KEY = "sb_publishable_LtuxpJaRTUOD9vkKwFTceg_bCo6Euf8";
 
-    const supabase = window.supabase.createClient(
+    const supabaseClient = window.supabase.createClient(
       SUPABASE_URL,
       SUPABASE_KEY
     );
@@ -147,10 +806,13 @@
     function showMessage(text) {
       message.textContent = text;
     }
-
+let isPasswordRecovery = false;
     async function checkAdmin() {
+      if (isPasswordRecovery) {
+  return;
+}
       const { data: { user }, error } =
-        await supabase.auth.getUser();
+        await supabaseClient.auth.getUser();
 
       if (error || !user) {
         loginSection.style.display = "block";
@@ -159,10 +821,10 @@
       }
 
       const { data, error: adminError } =
-        await supabase.rpc("is_admin");
+        await supabaseClient.rpc("is_admin");
 
       if (adminError || data !== true) {
-        await supabase.auth.signOut();
+        await supabaseClient.auth.signOut();
         loginSection.style.display = "block";
         dashboardSection.style.display = "none";
         showMessage("This account does not have administrator access.");
@@ -170,8 +832,10 @@
       }
 
       loginSection.style.display = "none";
-      dashboardSection.style.display = "block";
-      showMessage("");
+dashboardSection.style.display = "block";
+showMessage("");
+
+await loadAlbums();
     }
 
     document.getElementById("loginForm")
@@ -184,7 +848,7 @@
         const email = document.getElementById("email").value;
         const password = document.getElementById("password").value;
 
-        const { error } = await supabase.auth.signInWithPassword({
+        const { error } = await supabaseClient.auth.signInWithPassword({
           email,
           password
         });
@@ -201,13 +865,707 @@
 
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
-        await supabase.auth.signOut();
+        await supabaseClient.auth.signOut();
         loginSection.style.display = "block";
         dashboardSection.style.display = "none";
         showMessage("You have signed out.");
       });
 
+// Show the password recovery form
+document.getElementById("forgotPasswordLink")
+  .addEventListener("click", (event) => {
+    event.preventDefault();
+
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("recoveryForm").style.display = "block";
+    document.getElementById("forgotPasswordLink").style.display = "none";
+
+    document.getElementById("recoveryEmail").value =
+      document.getElementById("email").value;
+  });
+
+// Return to login
+document.getElementById("backToLoginButton")
+  .addEventListener("click", () => {
+    document.getElementById("recoveryForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("forgotPasswordLink").style.display = "block";
+
+    showMessage("");
+  });
+
+// Send password reset email
+document.getElementById("recoveryForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const button = document.getElementById("recoveryButton");
+    const email = document.getElementById("recoveryEmail").value.trim();
+
+    button.disabled = true;
+    showMessage("Sending password reset email...");
+
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(
+      email,
+      {
+        redirectTo: "https://sanketwalke07.github.io/PrasadLokhandePhotography/admin.html"
+      }
+    );
+
+    if (error) {
+      showMessage(error.message);
+    } else {
+      showMessage("If an account exists for this email, a password reset link will be sent.");
+    }
+
+    button.disabled = false;
+  });
+
+
+// Detect password recovery
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") {
+    isPasswordRecovery = true;
+
+    loginSection.style.display = "block";
+    dashboardSection.style.display = "none";
+
+    document.getElementById("loginForm").style.display = "none";
+    document.getElementById("recoveryForm").style.display = "none";
+    document.getElementById("forgotPasswordLink").style.display = "none";
+    document.getElementById("newPasswordForm").style.display = "block";
+
+    showMessage("Enter your new password.");
+  }
+});
+
+// Update password
+document.getElementById("newPasswordForm")
+  .addEventListener("submit", async (event) => {
+    event.preventDefault();
+
+    const newPassword = document.getElementById("newPassword").value;
+    const confirmPassword =
+      document.getElementById("confirmNewPassword").value;
+
+    const button = document.getElementById("updatePasswordButton");
+
+    if (newPassword !== confirmPassword) {
+      showMessage("Passwords do not match.");
+      return;
+    }
+
+    button.disabled = true;
+    showMessage("Updating password...");
+
+    const { error } = await supabaseClient.auth.updateUser({
+      password: newPassword
+    });
+
+    if (error) {
+      showMessage(error.message);
+      button.disabled = false;
+      return;
+    }
+
+    isPasswordRecovery = false;
+
+    await supabaseClient.auth.signOut();
+
+    document.getElementById("newPasswordForm").style.display = "none";
+    document.getElementById("loginForm").style.display = "block";
+    document.getElementById("forgotPasswordLink").style.display = "block";
+
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmNewPassword").value = "";
+
+    showMessage("Password updated successfully. Please sign in with your new password.");
+
+    button.disabled = false;
+  });
+
+// Load all albums from Supabase
+async function loadAlbums() {
+  const albumList = document.getElementById("albumList");
+
+  albumList.textContent = "Loading albums...";
+
+  const { data, error } = await supabaseClient
+    .from("albums")
+    .select("id, title, description, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    albumList.textContent = "Could not load albums: " + error.message;
+    return;
+  }
+
+  albumList.replaceChildren();
+// Reset album dropdown
+const photoAlbumSelect = document.getElementById("photoAlbum");
+
+photoAlbumSelect.replaceChildren();
+
+const defaultOption = document.createElement("option");
+defaultOption.value = "";
+defaultOption.textContent = "Choose an album";
+defaultOption.disabled = true;
+defaultOption.selected = true;
+
+photoAlbumSelect.appendChild(defaultOption);
+  if (!data || data.length === 0) {
+    albumList.textContent = "No albums created yet.";
+    return;
+  }
+
+  data.forEach((album) => {
+    // Add album to photo upload dropdown
+const option = document.createElement("option");
+
+option.value = album.id;
+option.textContent = album.title;
+
+photoAlbumSelect.appendChild(option);
+  const card = document.createElement("div");
+
+  const title = document.createElement("h3");
+  title.textContent = album.title;
+
+  const description = document.createElement("p");
+  description.textContent = album.description || "No description";
+
+  const status = document.createElement("p");
+status.textContent = album.status;
+status.className = "album-status " + album.status;
+  // Publish / Unpublish button
+const publishButton = document.createElement("button");
+publishButton.className = "btn-publish";
+
+publishButton.textContent =
+  album.status === "published" ? "Unpublish Album" : "Publish Album";
+
+publishButton.addEventListener("click", async () => {
+  const newStatus =
+    album.status === "published" ? "draft" : "published";
+
+  const { error } = await supabaseClient
+    .from("albums")
+    .update({
+      status: newStatus,
+      is_published: newStatus === "published"
+    })
+    .eq("id", album.id);
+
+  if (error) {
+    showMessage("Could not change album status: " + error.message);
+  } else {
+    showMessage(
+      newStatus === "published"
+        ? "Album published!"
+        : "Album unpublished!"
+    );
+
+    await loadAlbums();
+  }
+});
+
+  // Edit button
+  const editButton = document.createElement("button");
+  editButton.className = "btn-edit";
+  editButton.textContent = "Edit Album";
+
+  editButton.addEventListener("click", async () => {
+    const newTitle = prompt("Enter album name:", album.title);
+
+    if (newTitle === null || !newTitle.trim()) return;
+
+    const newDescription = prompt(
+      "Enter album description:",
+      album.description || ""
+    );
+
+    if (newDescription === null) return;
+
+    const { error } = await supabaseClient
+      .from("albums")
+      .update({
+        title: newTitle.trim(),
+        description: newDescription.trim()
+      })
+      .eq("id", album.id);
+
+    if (error) {
+      showMessage("Could not update album: " + error.message);
+    } else {
+      showMessage("Album updated successfully!");
+      await loadAlbums();
+    }
+  });
+
+  // Delete button
+  const deleteButton = document.createElement("button");
+  deleteButton.className = "btn-delete";
+  deleteButton.textContent = "Delete Album";
+
+  deleteButton.addEventListener("click", async () => {
+    const confirmed = confirm(
+      "Are you sure you want to delete " + album.title + "?"
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+      .from("albums")
+      .delete()
+      .eq("id", album.id);
+
+    if (error) {
+      showMessage("Could not delete album: " + error.message);
+    } else {
+      showMessage("Album deleted successfully!");
+      await loadAlbums();
+    }
+  });
+
+  card.append(
+    title,
+    description,
+    status,
+    publishButton,
+    editButton,
+    deleteButton
+  );
+
+  albumList.appendChild(card);
+});
+}
+
+
+// Create a new album
+document.getElementById("albumForm")
+  .addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const title = document.getElementById("albumTitle").value.trim();
+    const description = document.getElementById("albumDescription").value.trim();
+
+    const button = document.getElementById("createAlbumButton");
+
+    if (!title) return;
+
+    button.disabled = true;
+    button.textContent = "Creating...";
+
+    const { error } = await supabaseClient
+      .from("albums")
+      .insert({
+        title: title,
+        description: description
+      });
+
+    if (error) {
+      showMessage("Could not create album: " + error.message);
+    } else {
+      showMessage("Album created successfully!");
+
+      document.getElementById("albumForm").reset();
+
+      await loadAlbums();
+    }
+
+    button.disabled = false;
+    button.textContent = "Create Album";
+  });
+
     checkAdmin();
+    // Upload photos to Cloudinary and save URLs in Supabase
+    // Load photos belonging to the selected album
+
+async function movePhoto(albumId, photoId, direction) {
+
+  const { data: photos, error } = await supabaseClient
+    .from("photos")
+    .select("id, display_order")
+    .eq("album_id", albumId)
+    .order("display_order", { ascending: true });
+
+  if (error) throw error;
+
+  const currentIndex = photos.findIndex(
+    photo => photo.id === photoId
+  );
+
+  const targetIndex = currentIndex + direction;
+
+  // Stop if already at the beginning or end
+  if (targetIndex < 0 || targetIndex >= photos.length) {
+    return;
+  }
+
+  const currentPhoto = photos[currentIndex];
+  const targetPhoto = photos[targetIndex];
+
+  const temporaryOrder = Math.max(
+    ...photos.map(photo => photo.display_order)
+  ) + 1;
+
+  // Temporarily move the current photo out of the way
+  const { error: firstError } = await supabaseClient
+    .from("photos")
+    .update({ display_order: temporaryOrder })
+    .eq("id", currentPhoto.id);
+
+  if (firstError) throw firstError;
+
+  // Give the target photo the current photo's position
+  const { error: secondError } = await supabaseClient
+    .from("photos")
+    .update({ display_order: currentPhoto.display_order })
+    .eq("id", targetPhoto.id);
+
+  if (secondError) throw secondError;
+
+  // Give the current photo the target photo's position
+  const { error: thirdError } = await supabaseClient
+    .from("photos")
+    .update({ display_order: targetPhoto.display_order })
+    .eq("id", currentPhoto.id);
+
+  if (thirdError) throw thirdError;
+
+  await loadPhotos(albumId);
+}
+
+async function loadPhotos(albumId) {
+
+  const photoGallery = document.getElementById("photoGallery");
+
+  photoGallery.textContent = "Loading photos...";
+
+  const { data, error } = await supabaseClient
+    .from("photos")
+    .select("id, image_url, display_order, cloudinary_public_id")
+    .eq("album_id", albumId)
+    .order("display_order", { ascending: true });
+
+  if (error) {
+    photoGallery.textContent =
+      "Could not load photos: " + error.message;
+    return;
+  }
+const { data: album, error: albumError } = await supabaseClient
+  .from("albums")
+  .select("cover_image_url")
+  .eq("id", albumId)
+  .single();
+
+if (albumError) {
+  photoGallery.textContent =
+    "Could not load album cover: " + albumError.message;
+  return;
+}
+  photoGallery.replaceChildren();
+
+  if (!data || data.length === 0) {
+    photoGallery.textContent = "No photos in this album yet.";
+    return;
+  }
+
+  data.forEach((photo) => {
+
+    const card = document.createElement("div");
+
+    const image = document.createElement("img");
+    image.src = photo.image_url;
+    image.alt = "Album photograph";
+
+    image.className = "photo-thumbnail";
+
+    const deleteButton = document.createElement("button");
+deleteButton.className = "btn-delete-photo";
+    deleteButton.textContent = "Delete Photo";
+    deleteButton.style.display = "block";
+    deleteButton.style.marginTop = "8px";
+
+    deleteButton.addEventListener("click", async () => {
+
+      const confirmed = confirm(
+        "Are you sure you want to permanently delete this photo?"
+      );
+
+      if (!confirmed) return;
+
+      if (!photo.cloudinary_public_id) {
+        alert("Cloudinary image ID is missing. Cannot safely delete.");
+        return;
+      }
+
+      deleteButton.disabled = true;
+      deleteButton.textContent = "Deleting...";
+
+      try {
+
+        // Step 1: Delete image from Cloudinary
+        const { data: deleteData, error: deleteError } =
+          await supabaseClient.functions.invoke(
+            "cloudinary-delete",
+            {
+              body: {
+                public_id: photo.cloudinary_public_id
+              }
+            }
+          );
+
+        if (deleteError) throw deleteError;
+
+        if (!deleteData || deleteData.success !== true) {
+          throw new Error(
+            deleteData?.error || "Cloudinary deletion failed."
+          );
+        }
+
+        // Step 2: Delete photo record from Supabase
+        const { error: databaseError } = await supabaseClient
+          .from("photos")
+          .delete()
+          .eq("id", photo.id);
+
+        if (databaseError) throw databaseError;
+
+        // Step 3: Refresh gallery
+        await loadPhotos(albumId);
+
+      } catch (error) {
+
+        alert("Photo deletion error: " + error.message);
+
+        deleteButton.disabled = false;
+        deleteButton.textContent = "Delete Photo";
+
+      }
+
+    });
+
+    
+const moveUpButton = document.createElement("button");
+moveUpButton.className = "btn-move";
+moveUpButton.textContent = "↑ Move Up";
+moveUpButton.style.marginRight = "5px";
+
+moveUpButton.addEventListener("click", async () => {
+  try {
+    await movePhoto(albumId, photo.id, -1);
+  } catch (error) {
+    alert("Reordering error: " + error.message);
+  }
+});
+
+const moveDownButton = document.createElement("button");
+moveDownButton.className = "btn-move";
+moveDownButton.textContent = "↓ Move Down";
+
+moveDownButton.addEventListener("click", async () => {
+  try {
+    await movePhoto(albumId, photo.id, 1);
+  } catch (error) {
+    alert("Reordering error: " + error.message);
+  }
+});
+
+card.appendChild(image);
+
+const coverButton = document.createElement("button");
+
+const isCurrentCover =
+  album.cover_image_url === photo.image_url;
+
+coverButton.textContent = isCurrentCover
+  ? "✓ Current Cover"
+  : "Set as Cover";
+
+coverButton.className = isCurrentCover
+  ? "btn-current-cover"
+  : "btn-set-cover";
+
+coverButton.style.display = "block";
+coverButton.style.marginTop = "8px";
+
+coverButton.addEventListener("click", async () => {
+
+  const confirmed = confirm(
+    "Set this photo as the album cover?"
+  );
+
+  if (!confirmed) return;
+
+  coverButton.disabled = true;
+  coverButton.textContent = "Updating...";
+
+  try {
+
+    const { error } = await supabaseClient
+      .from("albums")
+      .update({
+        cover_image_url: photo.image_url
+      })
+      .eq("id", albumId);
+
+    if (error) throw error;
+
+    alert("Album cover updated successfully!");
+
+await loadPhotos(albumId);
+
+  } catch (error) {
+
+    alert("Cover update error: " + error.message);
+    coverButton.disabled = false;
+    coverButton.textContent = "Set as Cover";
+
+  }
+
+});
+
+card.appendChild(coverButton);
+
+card.appendChild(moveUpButton);
+card.appendChild(moveDownButton);
+card.appendChild(deleteButton);
+
+photoGallery.appendChild(card);
+
+
+  });
+}
+
+
+
+// Load photos whenever the selected album changes
+document.getElementById("photoAlbum")
+  .addEventListener("change", (event) => {
+
+    const albumId = event.target.value;
+
+    if (albumId) {
+      loadPhotos(albumId);
+    }
+
+  });
+document.getElementById("photoUploadForm")
+  .addEventListener("submit", async (event) => {
+
+    event.preventDefault();
+
+    const albumId = document.getElementById("photoAlbum").value;
+    const files = document.getElementById("photoFiles").files;
+
+    const button = document.getElementById("uploadPhotosButton");
+    const uploadMessage = document.getElementById("photoUploadMessage");
+
+    if (!albumId || files.length === 0) {
+      uploadMessage.textContent = "Select an album and choose photos.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Uploading...";
+    uploadMessage.textContent = "Preparing upload...";
+
+    try {
+      // Find the next display order for this album
+      const { data: existingPhotos, error: orderError } =
+        await supabaseClient
+          .from("photos")
+          .select("display_order")
+          .eq("album_id", albumId)
+          .order("display_order", { ascending: false })
+          .limit(1);
+
+      if (orderError) throw orderError;
+
+      let nextOrder = existingPhotos.length > 0
+        ? existingPhotos[0].display_order + 1
+        : 0;
+
+      let uploadedCount = 0;
+
+      // Upload each selected photo
+      for (const file of files) {
+
+        uploadMessage.textContent =
+          `Uploading ${uploadedCount + 1} of ${files.length}: ${file.name}`;
+
+        // Request a secure signature from Supabase
+        const { data: signatureData, error: signatureError } =
+          await supabaseClient.functions.invoke(
+            "cloudinary-signature",
+            { body: {} }
+          );
+
+        if (signatureError) throw signatureError;
+
+        if (!signatureData || !signatureData.signature) {
+          throw new Error("Could not generate upload signature.");
+        }
+
+        // Prepare Cloudinary upload
+        const formData = new FormData();
+
+        formData.append("file", file);
+        formData.append("api_key", signatureData.api_key);
+        formData.append("timestamp", signatureData.timestamp);
+        formData.append("folder", signatureData.folder);
+        formData.append("signature", signatureData.signature);
+
+        // Upload image to Cloudinary
+        const response = await fetch(signatureData.upload_url, {
+          method: "POST",
+          body: formData
+        });
+
+        const cloudinaryData = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            cloudinaryData.error?.message || "Cloudinary upload failed."
+          );
+        }
+
+        // Save Cloudinary URL in Supabase
+        const { error: databaseError } = await supabaseClient
+  .from("photos")
+  .insert({
+    album_id: albumId,
+    image_url: cloudinaryData.secure_url,
+    cloudinary_public_id: cloudinaryData.public_id,
+    display_order: nextOrder
+  });
+
+        if (databaseError) throw databaseError;
+
+        uploadedCount++;
+        nextOrder++;
+      }
+
+      uploadMessage.textContent =
+  `Successfully uploaded ${uploadedCount} photo(s)!`;
+
+// Refresh gallery immediately after upload
+await loadPhotos(albumId);
+
+document.getElementById("photoUploadForm").reset();
+
+    } catch (error) {
+
+      uploadMessage.textContent =
+        "Upload error: " + error.message;
+
+    }
+
+    button.disabled = false;
+    button.textContent = "Upload Photos";
+  });
   </script>
 
 </body>

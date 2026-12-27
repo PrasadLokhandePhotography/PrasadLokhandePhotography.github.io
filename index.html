@@ -195,6 +195,24 @@
 
     /* Hide album photo data (only used as a source for JS) */
     #album-data { display: none; }
+    .footer-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.admin-login-link {
+  color: inherit;
+  opacity: 0.55;
+  font-size: 12px;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.admin-login-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
   </style>
 </head>
 <body>
@@ -237,38 +255,8 @@
       </div>
 
       <div class="albums" id="albums">
-
-        <article class="album-card" data-album="album1">
-          <div class="album-cover">
-            <img src="images/Tejas Sakshi.png" alt="Album 1 cover" />
-          </div>
-          <div class="album-meta">
-            <h3>Priya &amp; Raj</h3>
-            <span>View album</span>
-          </div>
-        </article>
-
-        <article class="album-card" data-album="album2">
-          <div class="album-cover">
-            <img src="images/Harshita Himalay.png" />
-          </div>
-          <div class="album-meta">
-            <h3>Aisha &amp; Karan</h3>
-            <span>View album</span>
-          </div>
-        </article>
-
-        <article class="album-card" data-album="album3">
-          <div class="album-cover">
-            <img src="images/Pratik Snehal.png" />
-          </div>
-          <div class="album-meta">
-            <h3>Meera &amp; Arjun</h3>
-            <span>View album</span>
-          </div>
-        </article>
-
-      </div>
+  <p id="albums-loading">Loading albums...</p>
+</div>
     </section>
 
     <!-- ================================================================
@@ -280,36 +268,7 @@
           data-full = big version (opens full-screen)
           src       = thumbnail in the album grid  (same file is fine)
         ================================================================ -->
-    <div id="album-data">
-
-      <!-- ===== Album 1 photos ===== -->
-      <div class="album-photos" data-album="album1" data-title="Priya &amp; Raj — 2025">
-        <figure data-full="images/album1/1.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E1%3C/text%3E%3C/svg%3E" alt="Priya & Raj 1" loading="lazy" /></figure>
-        <figure data-full="images/album1/2.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E" alt="Priya & Raj 2" loading="lazy" /></figure>
-        <figure data-full="images/album1/3.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='900'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E3%3C/text%3E%3C/svg%3E" alt="Priya & Raj 3" loading="lazy" /></figure>
-        <figure data-full="images/album1/4.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='650'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E4%3C/text%3E%3C/svg%3E" alt="Priya & Raj 4" loading="lazy" /></figure>
-        <figure data-full="images/album1/5.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1050'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E5%3C/text%3E%3C/svg%3E" alt="Priya & Raj 5" loading="lazy" /></figure>
-        <figure data-full="images/album1/6.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='720'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E6%3C/text%3E%3C/svg%3E" alt="Priya & Raj 6" loading="lazy" /></figure>
-      </div>
-
-      <!-- ===== Album 2 photos ===== -->
-      <div class="album-photos" data-album="album2" data-title="Aisha &amp; Karan — 2025">
-        <figure data-full="images/album2/1.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='900'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E1%3C/text%3E%3C/svg%3E" alt="Aisha & Karan 1" loading="lazy" /></figure>
-        <figure data-full="images/album2/2.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='650'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E" alt="Aisha & Karan 2" loading="lazy" /></figure>
-        <figure data-full="images/album2/3.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E3%3C/text%3E%3C/svg%3E" alt="Aisha & Karan 3" loading="lazy" /></figure>
-        <figure data-full="images/album2/4.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='700'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E4%3C/text%3E%3C/svg%3E" alt="Aisha & Karan 4" loading="lazy" /></figure>
-        <figure data-full="images/album2/5.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='880'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E5%3C/text%3E%3C/svg%3E" alt="Aisha & Karan 5" loading="lazy" /></figure>
-      </div>
-
-      <!-- ===== Album 3 photos ===== -->
-      <div class="album-photos" data-album="album3" data-title="Meera &amp; Arjun — 2024">
-        <figure data-full="images/album3/1.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='1000'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E1%3C/text%3E%3C/svg%3E" alt="Meera & Arjun 1" loading="lazy" /></figure>
-        <figure data-full="images/album3/2.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='720'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E2%3C/text%3E%3C/svg%3E" alt="Meera & Arjun 2" loading="lazy" /></figure>
-        <figure data-full="images/album3/3.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='950'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E3%3C/text%3E%3C/svg%3E" alt="Meera & Arjun 3" loading="lazy" /></figure>
-        <figure data-full="images/album3/4.jpg"><img src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='600'%3E%3Crect width='100%25' height='100%25' fill='%23f4f0ec'/%3E%3Ctext x='50%25' y='50%25' font-family='sans-serif' font-size='34' fill='%23c9b79f' text-anchor='middle'%3E4%3C/text%3E%3C/svg%3E" alt="Meera & Arjun 4" loading="lazy" /></figure>
-      </div>
-
-    </div>
+    
 
     <section id="more_albums" class="section wrap">
       <div class="section-head">
@@ -396,8 +355,11 @@
   </main>
 
   <footer>
-    <div class="wrap">© <span id="year"></span> Prasad Lokhande Photography</div>
-  </footer>
+  <div class="wrap footer-content">
+    <span>© <span id="year"></span> Prasad Lokhande Photography</span>
+    <a href="admin.html" class="admin-login-link">Admin Login</a>
+  </div>
+</footer>
 
   <!-- ---------- Album view (opens when you tap an album) ---------- -->
   <div class="album-view" id="album-view">
@@ -420,7 +382,15 @@
     <button class="nav-btn next" id="lb-next" aria-label="Next">&#8250;</button>
   </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL = "https://xdqhbtndjbjuhpvnqgfv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_LtuxpJaRTUOD9vkKwFTceg_bCo6Euf8";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
     document.getElementById('year').textContent = new Date().getFullYear();
 
     // ===== Smooth-scroll nav (Work / About / Contact / Book your date) =====
@@ -446,45 +416,144 @@
     let current = 0;           // index in the lightbox
 
     // ===== Show photo count badge on each album cover =====
-    document.querySelectorAll('.album-card').forEach(card => {
-      const id = card.getAttribute('data-album');
-      const data = document.querySelector('.album-photos[data-album="' + id + '"]');
-      const n = data ? data.querySelectorAll('figure').length : 0;
-      const badge = document.createElement('span');
-      badge.className = 'count';
-      badge.textContent = n + (n === 1 ? ' photo' : ' photos');
-      card.querySelector('.album-cover').appendChild(badge);
-    });
+    
 
     // ===== Open an album =====
-    function openAlbum(id) {
-      const data = document.querySelector('.album-photos[data-album="' + id + '"]');
-      if (!data) return;
-      albumTitle.innerHTML = data.getAttribute('data-title') || 'Album';
-      albumGrid.innerHTML = data.innerHTML;   // copy that album's photos in
+    async function openAlbum(album) {
+  albumTitle.textContent = album.title;
 
-      currentFigures = Array.from(albumGrid.querySelectorAll('figure'));
-      currentFigures.forEach((fig, i) => fig.addEventListener('click', () => openLightbox(i)));
+  albumGrid.innerHTML = '<p>Loading photos...</p>';
 
-      albumView.classList.add('open');
-      albumView.scrollTop = 0;
-      document.body.style.overflow = 'hidden';
-    }
+  albumView.classList.add('open');
+  albumView.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+
+  const { data: photos, error } = await supabaseClient
+    .from('photos')
+    .select('id, image_url, display_order')
+    .eq('album_id', album.id)
+    .order('display_order', { ascending: true });
+
+  if (error) {
+    console.error('Error loading photos:', error);
+    albumGrid.innerHTML = '<p>Could not load photos. Please try again.</p>';
+    return;
+  }
+
+  albumGrid.replaceChildren();
+
+  if (!photos || photos.length === 0) {
+    albumGrid.innerHTML = '<p>No photos in this album yet.</p>';
+    currentFigures = [];
+    return;
+  }
+
+  currentFigures = photos;
+
+  photos.forEach((photo, i) => {
+    const figure = document.createElement('figure');
+    figure.dataset.full = photo.image_url;
+
+    const img = document.createElement('img');
+    img.src = photo.image_url;
+    img.alt = `${album.title} - Photo ${i + 1}`;
+    img.loading = 'lazy';
+
+    figure.appendChild(img);
+
+    figure.addEventListener('click', () => openLightbox(i));
+
+    albumGrid.appendChild(figure);
+  });
+}
     function closeAlbum() {
       albumView.classList.remove('open');
       document.body.style.overflow = '';
     }
-    document.querySelectorAll('.album-card').forEach(card => {
-      card.addEventListener('click', () => openAlbum(card.getAttribute('data-album')));
-    });
+    async function loadAlbums() {
+  const albumsContainer = document.getElementById('albums');
+
+  albumsContainer.innerHTML = '<p>Loading albums...</p>';
+
+  const { data: albums, error } = await supabaseClient
+    .from('albums')
+    .select('id, title, description, cover_image_url')
+    .eq('status', 'published')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Error loading albums:', error);
+    albumsContainer.innerHTML = '<p>Could not load albums.</p>';
+    return;
+  }
+
+  albumsContainer.replaceChildren();
+
+  if (!albums || albums.length === 0) {
+    albumsContainer.innerHTML = '<p>No albums published yet.</p>';
+    return;
+  }
+
+  const { data: photos, error: photoError } = await supabaseClient
+    .from('photos')
+    .select('album_id');
+
+  if (photoError) {
+    console.error('Error loading photo counts:', photoError);
+  }
+
+  albums.forEach(album => {
+    const photoCount = photos
+      ? photos.filter(photo => photo.album_id === album.id).length
+      : 0;
+
+    const card = document.createElement('article');
+    card.className = 'album-card';
+
+    const cover = document.createElement('div');
+    cover.className = 'album-cover';
+
+    if (album.cover_image_url) {
+      const img = document.createElement('img');
+      img.src = album.cover_image_url;
+      img.alt = album.title;
+      img.loading = 'lazy';
+      cover.appendChild(img);
+    }
+
+    const badge = document.createElement('span');
+    badge.className = 'count';
+    badge.textContent = photoCount + (photoCount === 1 ? ' photo' : ' photos');
+    cover.appendChild(badge);
+
+    const meta = document.createElement('div');
+    meta.className = 'album-meta';
+
+    const title = document.createElement('h3');
+    title.textContent = album.title;
+
+    meta.appendChild(title);
+
+    card.append(cover, meta);
+
+    card.addEventListener('click', () => openAlbum(album));
+
+    albumsContainer.appendChild(card);
+  });
+}
+
+loadAlbums();
     document.getElementById('album-back').addEventListener('click', closeAlbum);
 
     // ===== Lightbox (works on the currently open album) =====
     function show(i) {
-      current = (i + currentFigures.length) % currentFigures.length;
-      lbImg.src = currentFigures[current].getAttribute('data-full');
-      lbImg.alt = currentFigures[current].querySelector('img').alt;
-    }
+  if (!currentFigures.length) return;
+
+  current = (i + currentFigures.length) % currentFigures.length;
+
+  lbImg.src = currentFigures[current].image_url;
+  lbImg.alt = `Photo ${current + 1}`;
+}
     function openLightbox(i) { show(i); lb.classList.add('open'); }
     function closeLightbox() { lb.classList.remove('open'); }
 
@@ -502,6 +571,7 @@
         closeAlbum();
       }
     });
+    
   </script>
 
 </body>
