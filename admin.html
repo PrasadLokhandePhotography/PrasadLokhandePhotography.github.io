@@ -748,7 +748,7 @@ hr {
         <input
           type="file"
           id="photoFiles"
-          accept="image/*"
+          accept="image/*,video/mp4,video/webm,video/quicktime"
           multiple
           required
         >
@@ -1245,10 +1245,12 @@ async function loadPhotos(albumId) {
 
   const { data, error } = await supabaseClient
     .from("photos")
-    .select("id, image_url, display_order, cloudinary_public_id")
+    .select("id, image_url, display_order, cloudinary_public_id, media_type")
     .eq("album_id", albumId)
     .order("display_order", { ascending: true });
-
+console.log("Photos returned:", data);
+console.log("Photos query error:", error);
+console.log("Selected album:", albumId);
   if (error) {
     photoGallery.textContent =
       "Could not load photos: " + error.message;
@@ -1273,14 +1275,22 @@ if (albumError) {
   }
 
   data.forEach((photo) => {
+const card = document.createElement("div");
+    let media;
 
-    const card = document.createElement("div");
+if (photo.media_type === "video") {
+  media = document.createElement("video");
+  media.src = photo.image_url;
+  media.controls = true;
+  media.preload = "metadata";
+  media.playsInline = true;
+} else {
+  media = document.createElement("img");
+  media.src = photo.image_url;
+  media.alt = "Album photograph";
+}
 
-    const image = document.createElement("img");
-    image.src = photo.image_url;
-    image.alt = "Album photograph";
-
-    image.className = "photo-thumbnail";
+media.className = "photo-thumbnail";
 
     const deleteButton = document.createElement("button");
 deleteButton.className = "btn-delete-photo";
@@ -1312,8 +1322,9 @@ deleteButton.className = "btn-delete-photo";
             "cloudinary-delete",
             {
               body: {
-                public_id: photo.cloudinary_public_id
-              }
+  public_id: photo.cloudinary_public_id,
+  resource_type: photo.media_type === "video" ? "video" : "image"
+}
             }
           );
 
@@ -1373,16 +1384,20 @@ moveDownButton.addEventListener("click", async () => {
   }
 });
 
-card.appendChild(image);
+card.appendChild(media);
 
 const coverButton = document.createElement("button");
 
 const isCurrentCover =
   album.cover_image_url === photo.image_url;
 
-coverButton.textContent = isCurrentCover
-  ? "✓ Current Cover"
-  : "Set as Cover";
+coverButton.textContent = photo.media_type === "video"
+  ? "Videos cannot be album covers"
+  : isCurrentCover
+    ? "✓ Current Cover"
+    : "Set as Cover";
+
+coverButton.disabled = photo.media_type === "video";
 
 coverButton.className = isCurrentCover
   ? "btn-current-cover"
@@ -1453,119 +1468,135 @@ document.getElementById("photoAlbum")
 
   });
 document.getElementById("photoUploadForm")
-  .addEventListener("submit", async (event) => {
+  
+.addEventListener("submit", async (event) => {
 
-    event.preventDefault();
+  event.preventDefault();
 
-    const albumId = document.getElementById("photoAlbum").value;
-    const files = document.getElementById("photoFiles").files;
+  const albumId = document.getElementById("photoAlbum").value;
+  const files = document.getElementById("photoFiles").files;
 
-    const button = document.getElementById("uploadPhotosButton");
-    const uploadMessage = document.getElementById("photoUploadMessage");
+  const button = document.getElementById("uploadPhotosButton");
+  const uploadMessage = document.getElementById("photoUploadMessage");
 
-    if (!albumId || files.length === 0) {
-      uploadMessage.textContent = "Select an album and choose photos.";
-      return;
-    }
+  if (!albumId || files.length === 0) {
+    uploadMessage.textContent = "Select an album and choose media files.";
+    return;
+  }
 
-    button.disabled = true;
-    button.textContent = "Uploading...";
-    uploadMessage.textContent = "Preparing upload...";
+  button.disabled = true;
+  button.textContent = "Uploading...";
+  uploadMessage.textContent = "Preparing upload...";
 
-    try {
-      // Find the next display order for this album
-      const { data: existingPhotos, error: orderError } =
-        await supabaseClient
-          .from("photos")
-          .select("display_order")
-          .eq("album_id", albumId)
-          .order("display_order", { ascending: false })
-          .limit(1);
+  try {
+    // Find the next display order
+    const { data: existingPhotos, error: orderError } =
+      await supabaseClient
+        .from("photos")
+        .select("display_order")
+        .eq("album_id", albumId)
+        .order("display_order", { ascending: false })
+        .limit(1);
 
-      if (orderError) throw orderError;
+    if (orderError) throw orderError;
 
-      let nextOrder = existingPhotos.length > 0
-        ? existingPhotos[0].display_order + 1
-        : 0;
+    let nextOrder = existingPhotos.length > 0
+      ? (existingPhotos[0].display_order ?? -1) + 1
+      : 0;
 
-      let uploadedCount = 0;
+    let uploadedCount = 0;
 
-      // Upload each selected photo
-      for (const file of files) {
+    // Upload each selected file
+    for (const file of files) {
 
-        uploadMessage.textContent =
-          `Uploading ${uploadedCount + 1} of ${files.length}: ${file.name}`;
+      const mediaType = file.type.startsWith("video/")
+        ? "video"
+        : file.type.startsWith("image/")
+          ? "image"
+          : null;
 
-        // Request a secure signature from Supabase
-        const { data: signatureData, error: signatureError } =
-          await supabaseClient.functions.invoke(
-            "cloudinary-signature",
-            { body: {} }
-          );
-
-        if (signatureError) throw signatureError;
-
-        if (!signatureData || !signatureData.signature) {
-          throw new Error("Could not generate upload signature.");
-        }
-
-        // Prepare Cloudinary upload
-        const formData = new FormData();
-
-        formData.append("file", file);
-        formData.append("api_key", signatureData.api_key);
-        formData.append("timestamp", signatureData.timestamp);
-        formData.append("folder", signatureData.folder);
-        formData.append("signature", signatureData.signature);
-
-        // Upload image to Cloudinary
-        const response = await fetch(signatureData.upload_url, {
-          method: "POST",
-          body: formData
-        });
-
-        const cloudinaryData = await response.json();
-
-        if (!response.ok) {
-          throw new Error(
-            cloudinaryData.error?.message || "Cloudinary upload failed."
-          );
-        }
-
-        // Save Cloudinary URL in Supabase
-        const { error: databaseError } = await supabaseClient
-  .from("photos")
-  .insert({
-    album_id: albumId,
-    image_url: cloudinaryData.secure_url,
-    cloudinary_public_id: cloudinaryData.public_id,
-    display_order: nextOrder
-  });
-
-        if (databaseError) throw databaseError;
-
-        uploadedCount++;
-        nextOrder++;
+      if (!mediaType) {
+        throw new Error(`Unsupported file type: ${file.name}`);
       }
 
       uploadMessage.textContent =
-  `Successfully uploaded ${uploadedCount} photo(s)!`;
+        `Uploading ${uploadedCount + 1} of ${files.length}: ${file.name}`;
 
-// Refresh gallery immediately after upload
-await loadPhotos(albumId);
+      // Request a signed upload from Supabase
+      const { data: signatureData, error: signatureError } =
+        await supabaseClient.functions.invoke(
+          "cloudinary-signature",
+          {
+            body: {
+              resource_type: mediaType
+            }
+          }
+        );
 
-document.getElementById("photoUploadForm").reset();
+      if (signatureError) throw signatureError;
 
-    } catch (error) {
+      if (!signatureData || !signatureData.signature) {
+        throw new Error("Could not generate upload signature.");
+      }
 
-      uploadMessage.textContent =
-        "Upload error: " + error.message;
+      // Prepare Cloudinary upload
+      const formData = new FormData();
 
+      formData.append("file", file);
+      formData.append("api_key", signatureData.api_key);
+      formData.append("timestamp", signatureData.timestamp);
+      formData.append("folder", signatureData.folder);
+      formData.append("signature", signatureData.signature);
+
+      // Upload to the correct Cloudinary resource type
+      const response = await fetch(signatureData.upload_url, {
+        method: "POST",
+        body: formData
+      });
+
+      const cloudinaryData = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          cloudinaryData.error?.message || "Cloudinary upload failed."
+        );
+      }
+
+      // Save media details in Supabase
+      const { error: databaseError } = await supabaseClient
+        .from("photos")
+        .insert({
+          album_id: albumId,
+          image_url: cloudinaryData.secure_url,
+          cloudinary_public_id: cloudinaryData.public_id,
+          display_order: nextOrder,
+          media_type: mediaType
+        });
+
+      if (databaseError) throw databaseError;
+
+      uploadedCount++;
+      nextOrder++;
     }
 
-    button.disabled = false;
-    button.textContent = "Upload Photos";
-  });
+    uploadMessage.textContent =
+      `Successfully uploaded ${uploadedCount} file(s)!`;
+
+    await loadPhotos(albumId);
+
+    document.getElementById("photoUploadForm").reset();
+
+  } catch (error) {
+
+    uploadMessage.textContent =
+      "Upload error: " + error.message;
+
+  }
+
+  button.disabled = false;
+  button.textContent = "Upload Photos";
+});
+
   </script>
 
 </body>
