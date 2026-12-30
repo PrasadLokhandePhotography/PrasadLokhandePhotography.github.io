@@ -467,7 +467,7 @@ async function openAlbum(album) {
   albumView.classList.add('open');
   albumView.scrollTop = 0;
   document.body.style.overflow = 'hidden';
-
+  history.pushState({ plOverlay: "album" }, "", location.href);
   const { data: photos, error } = await supabaseClient
     .from('photos')
     .select('id, image_url, display_order, media_type')
@@ -524,9 +524,14 @@ video.disablePictureInPicture = true;
   });
 }
     function closeAlbum() {
-      albumView.classList.remove('open');
-      document.body.style.overflow = '';
-    }
+  if (history.state?.plOverlay === "album") {
+    history.back();
+    return;
+  }
+
+  albumView.classList.remove('open');
+  document.body.style.overflow = '';
+}
     async function loadAlbums() {
   const albumsContainer = document.getElementById('albums');
 
@@ -629,8 +634,21 @@ loadAlbums();
     lbImg.alt = `Photo ${current + 1}`;
   }
 }
-    function openLightbox(i) { show(i); lb.classList.add('open'); }
-    function closeLightbox() { lb.classList.remove('open'); }
+    function openLightbox(i) {
+  show(i);
+  lb.classList.add('open');
+
+  history.pushState({ plOverlay: "lightbox" }, "", location.href);
+}
+
+function closeLightbox() {
+  if (history.state?.plOverlay === "lightbox") {
+    history.back();
+    return;
+  }
+
+  lb.classList.remove('open');
+}
 
     document.getElementById('lb-close').addEventListener('click', closeLightbox);
     document.getElementById('lb-next').addEventListener('click', (e) => { e.stopPropagation(); show(current + 1); });
@@ -646,7 +664,14 @@ loadAlbums();
         closeAlbum();
       }
     });
-    
+    window.addEventListener('popstate', () => {
+  if (lb.classList.contains('open')) {
+    lb.classList.remove('open');
+  } else if (albumView.classList.contains('open')) {
+    albumView.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+});
   </script>
 
 </body>
