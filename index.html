@@ -634,7 +634,13 @@ loadAlbums();
     lbImg.alt = `Photo ${current + 1}`;
   }
 }
-    function openLightbox(i) {
+function openLightbox(i) {
+
+  // Pause all videos playing inside the album gallery
+  document.querySelectorAll('#album-view-grid video').forEach(video => {
+    video.pause();
+  });
+
   show(i);
   lb.classList.add('open');
 
