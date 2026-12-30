@@ -807,36 +807,51 @@ hr {
       message.textContent = text;
     }
 let isPasswordRecovery = false;
-    async function checkAdmin() {
-      if (isPasswordRecovery) {
-  return;
+    
+async function checkAdmin() {
+  if (isPasswordRecovery) {
+    return;
+  }
+
+  const { data: { user }, error } =
+    await supabaseClient.auth.getUser();
+
+  // Stop if password recovery started while checking the user
+  if (isPasswordRecovery) {
+    return;
+  }
+
+  if (error || !user) {
+    loginSection.style.display = "block";
+    dashboardSection.style.display = "none";
+    return;
+  }
+
+  const { data, error: adminError } =
+    await supabaseClient.rpc("is_admin");
+
+  // Check again before displaying the dashboard
+  if (isPasswordRecovery) {
+    return;
+  }
+
+  if (adminError || data !== true) {
+    await supabaseClient.auth.signOut();
+
+    loginSection.style.display = "block";
+    dashboardSection.style.display = "none";
+
+    showMessage("This account does not have administrator access.");
+    return;
+  }
+
+  loginSection.style.display = "none";
+  dashboardSection.style.display = "block";
+
+  showMessage("");
+  await loadAlbums();
 }
-      const { data: { user }, error } =
-        await supabaseClient.auth.getUser();
 
-      if (error || !user) {
-        loginSection.style.display = "block";
-        dashboardSection.style.display = "none";
-        return;
-      }
-
-      const { data, error: adminError } =
-        await supabaseClient.rpc("is_admin");
-
-      if (adminError || data !== true) {
-        await supabaseClient.auth.signOut();
-        loginSection.style.display = "block";
-        dashboardSection.style.display = "none";
-        showMessage("This account does not have administrator access.");
-        return;
-      }
-
-      loginSection.style.display = "none";
-dashboardSection.style.display = "block";
-showMessage("");
-
-await loadAlbums();
-    }
 
     document.getElementById("loginForm")
       .addEventListener("submit", async (event) => {
