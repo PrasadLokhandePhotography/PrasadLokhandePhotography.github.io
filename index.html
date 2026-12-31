@@ -270,7 +270,7 @@
         <h2>See more of my work</h2>
       </div>
       <div style="display: flex; justify-content: center;">
-      <a class="contact-btn gd"
+      <a id="googleDriveLink" class="contact-btn gd"
             href="https://drive.google.com/drive/folders/1ZsQX8bV5X5X5X5X5X5X5X5X5X5X5X5X"
             target="_blank" rel="noopener"
             style="display:inline-flex;align-items:center;gap:8px;background-color:transparent;border:2px solid #000000;color:#000000;padding:10px 16px;border-radius:40px;text-decoration:none;font-weight:500;">
@@ -306,13 +306,13 @@
       <p class="lead">Available for weddings, engagements, and pre-wedding shoots. Message me — I usually reply within a day.</p>
 
       <div class="contact-btns">
-        <a class="contact-btn wa"
+        <a id="whatsappLink" class="contact-btn wa"
             href="https://wa.me/919022484022?text=Hi%20Prasad%2C%20I%27d%20like%20to%20know%20more%20about%20your%20wedding%20photography."
             target="_blank" rel="noopener">
             <img src="images/WA-removebg-preview.png" alt="WhatsApp" style="width:30px;height:30px;vertical-align:middle;object-fit:contain;">
             WhatsApp
         </a>
-        <a class="contact-btn ig"
+        <a id="instagramLink" class="contact-btn ig"
             href="https://instagram.com/prasad_lokhande_photography_"
             target="_blank" rel="noopener">
             <img src="images/Ig-removebg-preview.png" alt="instagram" style="width:30px;height:30px;vertical-align:middle;object-fit:contain;">
@@ -370,9 +370,54 @@
 const SUPABASE_KEY = "sb_publishable_LtuxpJaRTUOD9vkKwFTceg_bCo6Euf8";
 
 const supabaseClient = window.supabase.createClient(
+  
   SUPABASE_URL,
   SUPABASE_KEY
 );
+
+async function loadPublicSiteSettings() {
+  const { data, error } = await supabaseClient
+    .from("site_settings")
+    .select("google_drive_link, instagram_link, whatsapp_number")
+    .eq("id", 1)
+    .single();
+
+  if (error || !data) {
+    console.error("Could not load website settings:", error);
+    return;
+  }
+
+  const driveLink = document.getElementById("googleDriveLink");
+  const instagramLink = document.getElementById("instagramLink");
+  const whatsappLink = document.getElementById("whatsappLink");
+
+
+  if (driveLink) {
+    driveLink.href = data.google_drive_link || "#";
+    driveLink.style.display = data.google_drive_link ? "" : "none";
+  }
+
+  if (instagramLink) {
+    instagramLink.href = data.instagram_link || "#";
+    instagramLink.style.display = data.instagram_link ? "" : "none";
+  }
+
+  if (whatsappLink) {
+    if (data.whatsapp_number) {
+      const number = data.whatsapp_number.replace(/\D/g, "");
+
+      whatsappLink.href =
+        `https://wa.me/${number}?text=Hi%20Prasad%2C%20I%27d%20like%20to%20know%20more%20about%20your%20wedding%20photography.`;
+
+      whatsappLink.style.display = "";
+    } else {
+      whatsappLink.href = "#";
+      whatsappLink.style.display = "none";
+    }
+  }
+
+}
+
     document.getElementById('year').textContent = new Date().getFullYear();
 
     // ===== Smooth-scroll nav (Work / About / Contact / Book your date) =====
@@ -545,7 +590,7 @@ video.disablePictureInPicture = true;
     albumsContainer.appendChild(card);
   });
 }
-
+loadPublicSiteSettings();
 loadAlbums();
     document.getElementById('album-back').addEventListener('click', closeAlbum);
 
