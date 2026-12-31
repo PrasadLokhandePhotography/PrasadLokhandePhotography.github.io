@@ -685,6 +685,43 @@ hr {
     <p>Manage your albums, photographs and portfolio.</p>
   </div>
 
+<div class="dashboard-section">
+  <div class="section-heading">
+    <span class="section-number">01</span>
+    <div>
+      <h2>Website Settings</h2>
+      <p>Manage the links and contact details displayed on your website.</p>
+    </div>
+  </div>
+
+  <form id="siteSettingsForm">
+    <label for="googleDriveLink">Google Drive link</label>
+    <input
+      type="url"
+      id="googleDriveLink"
+      placeholder="https://drive.google.com/..."
+    />
+
+    <label for="instagramLink">Instagram profile link</label>
+    <input
+      type="url"
+      id="instagramLink"
+      placeholder="https://instagram.com/..."
+    />
+
+    <label for="whatsappNumber">WhatsApp number</label>
+    <input
+      type="tel"
+      id="whatsappNumber"
+      placeholder="Country code + number, digits only"
+    />
+
+    <button type="submit" id="saveSiteSettingsButton">
+      Save Website Settings
+    </button>
+  </form>
+</div>
+
   <div class="album-manager">
 
     <!-- Album Management -->
@@ -809,6 +846,60 @@ hr {
     }
 let isPasswordRecovery = false;
     
+async function loadSiteSettings() {
+  const { data, error } = await supabaseClient
+    .from("site_settings")
+    .select("google_drive_link, instagram_link, whatsapp_number")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    console.error("Error loading website settings:", error);
+    return;
+  }
+
+  document.getElementById("googleDriveLink").value =
+    data.google_drive_link || "";
+
+  document.getElementById("instagramLink").value =
+    data.instagram_link || "";
+
+  document.getElementById("whatsappNumber").value =
+    data.whatsapp_number || "";
+}
+
+document.getElementById("siteSettingsForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const button = document.getElementById("saveSiteSettingsButton");
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  const settings = {
+    google_drive_link: document.getElementById("googleDriveLink").value.trim(),
+    instagram_link: document.getElementById("instagramLink").value.trim(),
+    whatsapp_number: document.getElementById("whatsappNumber").value.replace(/\D/g, "")
+  };
+
+  try {
+    const { error } = await supabaseClient
+      .from("site_settings")
+      .update(settings)
+      .eq("id", 1);
+
+    if (error) {
+      alert("Could not save settings: " + error.message);
+    } else {
+      alert("Website settings saved successfully!");
+    }
+  } catch (error) {
+    alert("Something went wrong: " + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Website Settings";
+  }
+});
+
 async function checkAdmin() {
   if (isPasswordRecovery) {
     return;
@@ -850,6 +941,7 @@ async function checkAdmin() {
   dashboardSection.style.display = "block";
 
   showMessage("");
+  await loadSiteSettings();
   await loadAlbums();
 }
 
